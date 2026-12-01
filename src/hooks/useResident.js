@@ -85,6 +85,34 @@ export default function useResident() {
         
     }
 
+    async function print(id) {
+        try {
+            const response = await ResidentAPI.printResidentProfile(id);
+
+            const pdfBlob = new Blob([response.data], {
+                type: "application/pdf",
+            });
+
+            const pdfUrl = window.URL.createObjectURL(pdfBlob);
+
+            const printWindow = window.open(pdfUrl, "_blank");
+
+            if (!printWindow) {
+                window.URL.revokeObjectURL(pdfUrl);
+                throw new Error("Unable to open PDF. Please allow pop-ups.");
+            }
+
+            printWindow.onload = () => {
+                printWindow.focus();
+                printWindow.print();
+            };
+
+        } catch (error) {
+            console.error("Inhabitant profile printing failed:", error);
+            throw error;
+        }
+    }
+
     return{
 
         store,
@@ -92,6 +120,7 @@ export default function useResident() {
         update,
 
         show,
+        print,
 
         errors,
 

@@ -15,11 +15,9 @@ export default function useResidentRegistrations() {
     const [loading,setLoading]=useState(true);
 
     const table = useDataTable({
-        
         sort: "last_name",
-
         direction: "asc",
-
+        status: "pending",
     });
 
     useEffect(()=>{
@@ -34,9 +32,9 @@ export default function useResidentRegistrations() {
 
         try{
             
-            const response=await residentService.residentRegistrations(
-                table.requestParams
-            );
+            const response=await residentService.residentRegistrations({
+                ...table.requestParams,
+            });
 
             // console.log(response.data);
 

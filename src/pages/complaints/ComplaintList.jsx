@@ -104,8 +104,11 @@ export default function ComplaintListPage() {
 
     const actions = {
 
-        view:
-            handleView,
+        view: {
+            label: "View Details",
+            icon: null,
+            onClick: handleView,
+        },
 
     };
 

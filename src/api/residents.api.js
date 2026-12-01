@@ -22,3 +22,19 @@ export function updateResident(id, data) {
 export function deleteResident(id) {
     return api.delete(`/residents/${id}`);
 }
+
+export function printResidentProfile(id) {
+    return api.get(`/residents/${id}/print`, {
+        responseType: "blob",
+    });
+}
+
+export function getDemographicResidents(params = {}) {
+    return api.get("/residents/demographic-list", {
+        params,
+    });
+}
+
+export function getDemographicResidentsForPrint() {
+    return api.get("/residents/demographic-print-list");
+}

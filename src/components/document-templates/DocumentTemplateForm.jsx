@@ -104,24 +104,29 @@ const SYSTEM_VARIABLES = [
                 value: "{{ request.requested_at }}",
             },
 
-            {
-                label: "Approval Date",
-                value: "{{ request.approved_at }}",
-            },
+            // {
+            //     label: "Approval Date",
+            //     value: "{{ request.approved_at }}",
+            // },
+
+            // {
+            //     label: "Generated Date",
+            //     value: "{{ request.generated_at }}",
+            // },
+
+            // {
+            //     label: "Signed Date",
+            //     value: "{{ request.signed_at }}",
+            // },
+
+            // {
+            //     label: "Released Date",
+            //     value: "{{ request.released_at }}",
+            // },
 
             {
-                label: "Generated Date",
-                value: "{{ request.generated_at }}",
-            },
-
-            {
-                label: "Signed Date",
-                value: "{{ request.signed_at }}",
-            },
-
-            {
-                label: "Released Date",
-                value: "{{ request.released_at }}",
+                label: "Signing Date",
+                value: "{{ request.document_signing_date_formatted }}",
             },
         ],
     },

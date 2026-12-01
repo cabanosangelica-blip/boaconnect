@@ -140,6 +140,12 @@ export default function useUsers() {
 
     }
 
+    async function restore(id) {
+        await UserAPI.restoreUser(id);
+
+        await fetchUsers();
+    }
+
     async function toggleStatus(id) {
 
         await UserAPI.toggleUserStatus(id);
@@ -165,6 +171,7 @@ export default function useUsers() {
         refresh: fetchUsers,
 
         remove,
+        restore,
 
         toggleStatus,
 

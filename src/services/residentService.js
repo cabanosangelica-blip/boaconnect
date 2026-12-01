@@ -44,6 +44,31 @@ const residentService = {
         return api.put(`/residents/reject-registration/${id}`, data);
     },
 
+    availableForWalkIn(params = {}) {
+        return api.get("/residents/available-for-walk-in", {
+            params,
+        });
+    },
+
+    contactUpdateRequests(params = {}) {
+        return api.get("/residents/contact-update-requests", {
+            params,
+        });
+    },
+
+    approveContactUpdateRequest(id) {
+        return api.post(
+            `/residents/contact-update-requests/${id}/approve`
+        );
+    },
+
+    rejectContactUpdateRequest(id, data) {
+        return api.post(
+            `/residents/contact-update-requests/${id}/reject`,
+            data
+        );
+    },
+
 };
 
 export default residentService;

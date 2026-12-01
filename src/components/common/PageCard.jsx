@@ -4,6 +4,7 @@ export default function PageCard({
     children,
 
     title = null,
+    headerAction = null,
 
     loading = false,
 
@@ -12,9 +13,7 @@ export default function PageCard({
 
     className = "",
 }) {
-
     return (
-
         <div
             className={`
                 relative
@@ -25,9 +24,7 @@ export default function PageCard({
                 ${className}
             `}
         >
-
             {loading && (
-
                 <div
                     className="
                         absolute
@@ -42,16 +39,12 @@ export default function PageCard({
                         backdrop-blur-[2px]
                     "
                 >
-
                     <LoadingSpinner
                         size={loadingSize}
                         text={loadingText}
                     />
-
                 </div>
-
             )}
-
 
             <div
                 className={
@@ -60,28 +53,18 @@ export default function PageCard({
                         : ""
                 }
             >
-
                 {title && (
-
-                    <div className="mb-5">
-
+                    <div className="mb-5 flex items-center justify-between gap-3">
                         <h2 className="text-lg font-semibold text-slate-800">
-
                             {title}
-
                         </h2>
 
+                        {headerAction}
                     </div>
-
                 )}
 
-
                 {children}
-
             </div>
-
         </div>
-
     );
-
 }

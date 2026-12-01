@@ -1,7 +1,7 @@
 import PaymentCollectionPage from "../../pages/payment-collections/PaymentCollectionPage";
 import PaymentCollectionDetailsPage from "../../pages/payment-collections/PaymentCollectionDetailsPage";
 
-import { CurrencyDollarIcon } from "@heroicons/react/24/outline";
+import { BanknotesIcon } from "@heroicons/react/24/outline";
 
 import { permission } from "../permission";
 
@@ -20,7 +20,7 @@ export default {
 
     navigation: {
         title: "Payment Collections",
-        icon: CurrencyDollarIcon,
+        icon: BanknotesIcon,
         show: true,
 
         roles: [

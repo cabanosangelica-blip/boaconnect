@@ -1,44 +1,57 @@
+
 import { useState, useRef, useEffect } from "react";
 
 import {
     BellIcon,
 } from "@heroicons/react/24/outline";
 
+import notificationService from "../../services/notificationService";
 import NotificationDropdown from "./NotificationDropdown";
 
 export default function NotificationBell() {
-
     const [open, setOpen] = useState(false);
+    const [unreadCount, setUnreadCount] = useState(0);
 
-    const ref = useRef();
+    const ref = useRef(null);
+
+    const fetchUnreadCount = async () => {
+        try {
+            const response = await notificationService.unreadCount();
+
+            setUnreadCount(
+                response.data?.data?.count ?? 0
+            );
+        } catch (error) {
+            console.error(
+                "Failed to fetch unread notifications:",
+                error
+            );
+        }
+    };
 
     useEffect(() => {
+        fetchUnreadCount();
+    }, []);
 
+    useEffect(() => {
         function handleClick(e) {
-
             if (!ref.current?.contains(e.target)) {
-
                 setOpen(false);
-
             }
-
         }
 
         document.addEventListener("mousedown", handleClick);
 
-        return () =>
+        return () => {
             document.removeEventListener("mousedown", handleClick);
-
+        };
     }, []);
 
     return (
-
-        <div
-            ref={ref}
-            className="relative"
-        >
+        <div ref={ref} className="relative">
 
             <button
+                type="button"
                 onClick={() => setOpen(!open)}
                 className="
                     relative
@@ -46,28 +59,42 @@ export default function NotificationBell() {
                     p-2
                     hover:bg-slate-100
                 "
+                aria-label="Notifications"
+                aria-expanded={open}
             >
+                <BellIcon className="h-6 w-6" />
 
-                <BellIcon className="h-6 w-6"/>
-
-                <span
-                    className="
-                        absolute
-                        right-1
-                        top-1
-                        h-2
-                        w-2
-                        rounded-full
-                        bg-red-500
-                    "
-                />
-
+                {unreadCount > 0 && (
+                    <span
+                        className="
+                            absolute
+                            -right-0.5
+                            -top-0.5
+                            flex
+                            h-5
+                            min-w-5
+                            items-center
+                            justify-center
+                            rounded-full
+                            bg-red-500
+                            px-1
+                            text-[10px]
+                            font-semibold
+                            text-white
+                        "
+                    >
+                        {unreadCount > 99 ? "99+" : unreadCount}
+                    </span>
+                )}
             </button>
 
-            {open && <NotificationDropdown />}
+            {open && (
+                <NotificationDropdown
+                    onUnreadCountChange={fetchUnreadCount}
+                    onClose={() => setOpen(false)}
+                />
+            )}
 
         </div>
-
     );
-
 }

@@ -27,7 +27,7 @@ export default function PrenatalRecordForm({
 
             <FormSection
                 title="Resident Information"
-                description="Select an eligible pregnant resident. Existing resident information will be displayed automatically."
+                description="Select an eligible pregnant resident. Existing resident information will be displayed automatically. MAKE SURE THEIR RESIDENT RECORD WERE TAGGED AS PREGNANT WOMAN."
             >
                 <FormGrid columns={2}>
                     <SelectField

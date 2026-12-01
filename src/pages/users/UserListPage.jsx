@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import PageContainer from "../../components/layout/PageContainer";
 import PageHeader from "../../components/layout/PageHeader";
+import { ArrowUturnLeftIcon } from "@heroicons/react/24/outline";
 
 import { DataTable, DataTableFilterSelect } from "../../components/datatable";
 
@@ -28,6 +29,11 @@ export default function UserListPage() {
         [roles]
     );
 
+    const accountStatusOptions = [
+        { value: "active", name: "Active Accounts" },
+        { value: "deleted", name: "Deleted Accounts" },
+    ];
+
     const {
         users,
         loading,
@@ -35,6 +41,7 @@ export default function UserListPage() {
         table,
         refresh,
         remove,
+        restore,
         toggleStatus,
         resetPassword,
     } = useUsers();
@@ -101,6 +108,29 @@ export default function UserListPage() {
 
     }
 
+    async function confirmRestore(user) {
+        await dialog.confirm({
+            title: "Restore User",
+
+            message:
+                `Are you sure you want to restore "${user.name}"? The account will be returned to Active Accounts.`,
+
+            confirmText: "Restore",
+
+            confirmColor: "green",
+
+            action: () => restore(user.id),
+
+            loading: "Restoring user...",
+
+            success: "User restored successfully.",
+
+            error: (error) =>
+                error.response?.data?.message ??
+                "Unable to restore user.",
+        });
+    }
+
     async function confirmResetPassword(user) {
 
         dialog.confirm({
@@ -129,19 +159,34 @@ export default function UserListPage() {
     }
 
     const toolbarExtra = (
-        <div className="w-full min-w-0 sm:w-64">
-            <DataTableFilterSelect
-                value={table.filters.role_id ?? ""}
-                options={roleOptions}
-                placeholder="All Roles"
-                height="38px"
-                isLoading={loadingRoles}
-                onChange={(value) =>
-                    table.updateFilters({
-                        role_id: value,
-                    })
-                }
-            />
+        <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row">
+            <div className="w-full sm:w-56">
+                <DataTableFilterSelect
+                    value={table.filters.role_id ?? ""}
+                    options={roleOptions}
+                    placeholder="All Roles"
+                    height="38px"
+                    isLoading={loadingRoles}
+                    onChange={(value) =>
+                        table.updateFilters({
+                            role_id: value,
+                        })
+                    }
+                />
+            </div>
+
+            <div className="w-full sm:w-56">
+                <DataTableFilterSelect
+                    value={table.filters.account_status ?? "active"}
+                    options={accountStatusOptions}
+                    height="38px"
+                    onChange={(value) =>
+                        table.updateFilters({
+                            account_status: value,
+                        })
+                    }
+                />
+            </div>
         </div>
     );
 
@@ -156,9 +201,9 @@ export default function UserListPage() {
         },
 
         {
-            key: "email",
+            key: "email_mobile",
 
-            title: "Email",
+            title: "Email / Mobile Number (username used to login)",
 
             sortable: true,
         },
@@ -233,23 +278,45 @@ export default function UserListPage() {
                     )
                 }
 
-                actions={{
+                actions={
+                    table.filters.account_status === "deleted"
+                        ? {
+                            restore: {
+                                icon: ArrowUturnLeftIcon,
+                                title: "Restore Account",
+                                color: "green",
+                                onClick: (row) => confirmRestore(row),
+                            },
+                        }
+                        : {
+                            edit: (row) =>
+                                navigate(`/users/${row.id}/edit`),
 
-                    edit: (row) =>
-                        navigate(
-                            `/users/${row.id}/edit`
-                        ),
+                            delete: (row) =>
+                                confirmDelete(row),
 
-                    delete: (row) =>
-                        confirmDelete(row),
+                            status: (row) =>
+                                confirmStatus(row),
+                        }
+                }
 
-                    status: (row) =>
-                        confirmStatus(row),
+                // actions={{
 
-                    // password: (row) =>
-                    //     confirmResetPassword(row),
+                //     edit: (row) =>
+                //         navigate(
+                //             `/users/${row.id}/edit`
+                //         ),
 
-                }}
+                //     delete: (row) =>
+                //         confirmDelete(row),
+
+                //     status: (row) =>
+                //         confirmStatus(row),
+
+                //     // password: (row) =>
+                //     //     confirmResetPassword(row),
+
+                // }}
 
                 toolbarExtra={toolbarExtra}
 

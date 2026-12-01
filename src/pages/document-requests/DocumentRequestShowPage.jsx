@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 
 import PageContainer from "../../components/layout/PageContainer";
-
 import PageHeader from "../../components/layout/PageHeader";
 import PageCard from "../../components/common/PageCard";
 import DescriptionGrid from "../../components/common/DescriptionGrid";
@@ -45,6 +44,7 @@ export default function DocumentRequestShowPage() {
     const navigate = useNavigate();
 
     const [uploadLoading, setUploadLoading] = useState(false);
+    const [pickupLoading, setPickupLoading] = useState(false);
 
     const cashPaymentModal = useModal();
 
@@ -68,6 +68,15 @@ export default function DocumentRequestShowPage() {
             "document_requests.process"
         );
 
+    const canManagePickupSignature =
+        canMarkForSignature || canSign;
+
+    const hasPreparedPickupDocument =
+        request?.files?.some(
+            file =>
+                file.uuid === request.verification_uuid
+        ) ?? false;
+
     const pendingCashPayment =
         request?.payments?.find(
             payment =>
@@ -85,65 +94,34 @@ export default function DocumentRequestShowPage() {
 
     async function handleApprove() {
 
-        await notify.update({
-            promise: documentActions.approve(
-                request.id,
-            ),
-            entity: "Document Request",
-            onSuccess: refresh,
-        });
+        return documentActions.approve(request.id);
 
     }
 
     async function handleReject(data) {
 
-        await notify.update({
-            promise: documentActions.reject(
-                request.id,
-                data
-            ),
-            entity: "Document Request",
-            onSuccess: refresh,
-        });
+        return documentActions.reject(
+            request.id,
+            data
+        );
 
     }
 
     async function handleForSignature() {
 
-        await notify.update({
-            promise:
-                documentActions.forSignature(
-                    request.id
-                ),
-            entity: "Document Request",
-            onSuccess: refresh,
-        });
+        return documentActions.forSignature(request.id);
 
     }
 
     async function handleSign() {
 
-        await notify.update({
-            promise:
-                documentActions.sign(
-                    request.id
-                ),
-            entity: "Document Request",
-            onSuccess: refresh,
-        });
+        return documentActions.sign(request.id);
 
     }
 
     async function handleRelease() {
 
-        await notify.update({
-            promise:
-                documentActions.release(
-                    request.id
-                ),
-            entity: "Document Request",
-            onSuccess: refresh,
-        });
+        return documentActions.release(request.id);
 
     }
 
@@ -240,17 +218,39 @@ export default function DocumentRequestShowPage() {
         setUploadLoading(true);
 
         try {
-            await notify.update({
-                promise: documentRequestService.uploadSignedDocument(
-                    request.id,
-                    file
-                ),
-                entity: "Signed Document",
-                onSuccess: refresh,
-            });
+            return await documentRequestService.uploadSignedDocument(
+                request.id,
+                file
+            );
         }
         finally {
             setUploadLoading(false);
+        }
+    }
+
+    async function handlePreparePickupDocument() {
+        setPickupLoading(true);
+
+        try {
+            return await documentRequestService.preparePickupDocument(
+                request.id
+            );
+        }
+        finally {
+            setPickupLoading(false);
+        }
+    }
+
+    async function handleConfirmManualSignature() {
+        setPickupLoading(true);
+
+        try {
+            return await documentRequestService.confirmManualSignature(
+                request.id
+            );
+        }
+        finally {
+            setPickupLoading(false);
         }
     }
 
@@ -521,7 +521,7 @@ export default function DocumentRequestShowPage() {
         return null;
     }
 
-    console.log(request);
+    // console.log(request);
 
     return (
         <PageContainer>
@@ -604,18 +604,17 @@ export default function DocumentRequestShowPage() {
                 onPreview={handlePreview}
                 onSign={handleSign}
                 onRelease={handleRelease}
-
                 onDownloadUnsigned={handleDownloadUnsigned}
                 onUploadSignedDocument={handleUploadSignedDocument}
                 uploadLoading={uploadLoading}
-
-                canMarkForSignature={
-                    canMarkForSignature
-                }
+                canMarkForSignature={canMarkForSignature}
                 canSign={canSign}
-                loading={
-                    documentActions.loading
-                }
+                canManagePickupSignature={canManagePickupSignature}
+                hasPreparedPickupDocument={hasPreparedPickupDocument}
+                onPreparePickupDocument={handlePreparePickupDocument}
+                onConfirmManualSignature={handleConfirmManualSignature}
+                loading={documentActions.loading || pickupLoading}
+                refresh={refresh}
             />
 
             {/* Request Information */}
@@ -1177,28 +1176,16 @@ export default function DocumentRequestShowPage() {
             <div className="
                 mt-6
             ">
-
-                <button
+                <DefaultButton
                     type="button"
                     onClick={() =>
                         navigate(
                             "/document-requests"
                         )
                     }
-                    className="
-                        rounded-lg
-                        bg-slate-100
-                        px-4
-                        py-2
-                        text-sm
-                        font-medium
-                        text-slate-700
-                        hover:bg-slate-200
-                    "
                 >
                     Back to Requests
-                </button>
-
+                </DefaultButton>
             </div>
 
             <RecordCashPaymentModal

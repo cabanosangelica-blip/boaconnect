@@ -64,10 +64,12 @@ const documentTypeService = {
 
     },
 
-    available() {
-        return api.get(
-            `${endpoint}/available`
-        );
+    available(residentId = null) {
+        return api.get(`${endpoint}/available`, {
+            params: residentId
+                ? { resident_id: residentId }
+                : {},
+        });
     },
 
 };

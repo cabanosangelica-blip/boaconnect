@@ -60,7 +60,7 @@ export default function UserDropdown() {
 
             </Link>
 
-            <Link
+            {/* <Link
                 to="/settings"
                 className="
                     flex
@@ -76,7 +76,7 @@ export default function UserDropdown() {
 
                 Settings
 
-            </Link>
+            </Link> */}
 
             <hr />
 

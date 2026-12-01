@@ -60,7 +60,7 @@ export default function RadioField({
 
                                 />
 
-                                {option.name}
+                                {option.label ?? option.name}
 
                             </label>
 

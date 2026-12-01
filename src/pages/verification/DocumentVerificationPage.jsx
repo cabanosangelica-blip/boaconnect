@@ -244,6 +244,67 @@ export default function DocumentVerificationPage() {
                 </div>
             )}
 
+            {valid &&
+            result?.document?.delivery_method === "pickup" && (
+                <div className="
+                    mt-4
+                    rounded-xl
+                    border
+                    border-amber-200
+                    bg-amber-50
+                    p-5
+                ">
+                    <div className="flex items-start gap-3">
+
+                        <ExclamationTriangleIcon
+                            className="
+                                mt-0.5
+                                h-6
+                                w-6
+                                shrink-0
+                                text-amber-600
+                            "
+                        />
+
+                        <div>
+                            <h2 className="
+                                text-sm
+                                font-semibold
+                                text-amber-800
+                            ">
+                                Physical Signature and Seal Required
+                            </h2>
+
+                            <p className="
+                                mt-2
+                                text-sm
+                                leading-6
+                                text-amber-800
+                            ">
+                                This document was issued for physical pickup.
+                                When checking the printed original, ensure it
+                                bears the original handwritten signature of
+                                the Punong Barangay and the official barangay
+                                seal.
+                            </p>
+
+                            <p className="
+                                mt-2
+                                text-xs
+                                leading-5
+                                text-amber-700
+                            ">
+                                Online verification confirms the document
+                                record and its digital file integrity. It
+                                does not replace inspection of the signed
+                                and sealed original document.
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+            )}
+
             {valid && result?.blockchain && (
                 <BlockchainVerification
                     blockchain={result.blockchain}

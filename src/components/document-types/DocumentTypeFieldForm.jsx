@@ -2,8 +2,8 @@ import {
     TextField,
     TextAreaField,
     SelectField,
+    SwitchField,
     NumberField,
-    RadioField,
 } from "../forms";
 
 import FormGrid from "../forms/FormGrid";
@@ -371,58 +371,37 @@ export default function DocumentTypeFieldForm() {
                 </FormSection>
 
             )}
-
+            
             <FormSection
                 title="FIELD SETTINGS"
+                description="Configure the behavior and availability of this field."
             >
 
                 <FormGrid columns={2}>
 
                     <div>
-                        <RadioField
+                        <SwitchField
                             name="is_required"
-                            label="Required?"
-                            options={[
-                                {
-                                    value: true,
-                                    label: "Yes",
-                                },
-                                {
-                                    value: false,
-                                    label: "No",
-                                },
-                            ]}
-                            direction="horizontal"
-                            required
+                            trueLabel="Required"
+                            falseLabel="Optional"
                         />
 
                         <p className="mt-1 text-xs text-gray-500">
-                            Determines whether the requester
-                            must provide this information.
+                            Determines whether the requester must provide
+                            this information.
                         </p>
                     </div>
 
                     <div>
-                        <RadioField
+                        <SwitchField
                             name="is_active"
-                            label="Active?"
-                            options={[
-                                {
-                                    value: true,
-                                    label: "Yes",
-                                },
-                                {
-                                    value: false,
-                                    label: "No",
-                                },
-                            ]}
-                            direction="horizontal"
-                            required
+                            trueLabel="Active"
+                            falseLabel="Inactive"
                         />
 
                         <p className="mt-1 text-xs text-gray-500">
-                            Inactive fields are not shown when
-                            requesting this document.
+                            Inactive fields are not shown when requesting
+                            this document.
                         </p>
                     </div>
 
@@ -437,8 +416,8 @@ export default function DocumentTypeFieldForm() {
                     />
 
                     <p className="mt-1 text-xs text-gray-500">
-                        Controls the order in which fields
-                        appear on the document request form.
+                        Controls the order in which fields appear on
+                        the document request form.
                     </p>
                 </div>
 

@@ -109,6 +109,18 @@ const documentRequestService = {
 
     // },
 
+    preparePickupDocument(id) {
+        return api.post(
+            `/document-requests/${id}/pickup/prepare`
+        );
+    },
+
+    confirmManualSignature(id) {
+        return api.post(
+            `/document-requests/${id}/pickup/confirm-signature`
+        );
+    },
+
     release(id, data = {}) {
 
         return api.post(

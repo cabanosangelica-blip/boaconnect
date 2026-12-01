@@ -9,6 +9,7 @@ import {
 
 import { useRef, useState } from "react";
 
+import { useDialog } from "../dialog";
 
 export default function DocumentRequestActionPanel({
     request,
@@ -23,8 +24,14 @@ export default function DocumentRequestActionPanel({
     uploadLoading = false,
     canMarkForSignature = false,
     canSign = false,
+    canManagePickupSignature = false,
+    hasPreparedPickupDocument = false,
+    onPreparePickupDocument,
+    onConfirmManualSignature,
     loading = false,
+    refresh,
 }) {
+    const dialog = useDialog();
 
     const [rejecting, setRejecting] =
         useState(false);
@@ -47,104 +54,261 @@ export default function DocumentRequestActionPanel({
 
     async function handleApprove() {
 
-        const confirmed =
-            window.confirm(
-                `Approve document request ${request.request_no}?`
-            );
+        await dialog.confirm({
 
-        if (!confirmed) {
-            return;
-        }
+            title: "Approve Document Request",
 
-        await onApprove();
+            message: `Approve document request ${request.request_no}?`,
+
+            confirmText: "Approve",
+
+            confirmColor: "green",
+
+            action: onApprove,
+
+            loading: "Approving document request...",
+
+            success: "Document request approved successfully.",
+
+            error: error =>
+                error.response?.data?.message ??
+                "Unable to approve document request.",
+
+            onSuccess: refresh,
+
+        });
 
     }
 
-
     async function handleReject() {
 
-        const trimmedRemarks =
-            remarks.trim();
+        const trimmedRemarks = remarks.trim();
 
         if (!trimmedRemarks) {
             return;
         }
 
-        await onReject({
-            remarks: trimmedRemarks,
+        const confirmed = await dialog.confirm({
+
+            title: "Reject Document Request",
+
+            message: `Are you sure you want to reject document request ${request.request_no}?`,
+
+            confirmText: "Reject",
+
+            confirmColor: "red",
+
+            action: () => onReject({
+                remarks: trimmedRemarks,
+            }),
+
+            loading: "Rejecting document request...",
+
+            success: "Document request rejected successfully.",
+
+            error: error =>
+                error.response?.data?.message ??
+                "Unable to reject document request.",
+
+            onSuccess: refresh,
+
         });
 
-        setRemarks("");
-        setRejecting(false);
+        if (confirmed) {
+
+            setRemarks("");
+
+            setRejecting(false);
+
+        }
 
     }
 
     async function handleForSignature() {
 
-        const confirmed =
-            window.confirm(
-                `Mark document request ${request.request_no} for signature?`
-            );
+        await dialog.confirm({
 
-        if (!confirmed) {
-            return;
-        }
+            title: "Mark for Signature",
 
-        await onForSignature();
+            message: `Mark document request ${request.request_no} for Chairperson signature?`,
+
+            confirmText: "Continue",
+
+            confirmColor: "blue",
+
+            action: onForSignature,
+
+            loading: "Updating document request...",
+
+            success: "Document request marked for signature successfully.",
+
+            error: error =>
+                error.response?.data?.message ??
+                "Unable to mark document request for signature.",
+
+            onSuccess: refresh,
+
+        });
 
     }
 
     async function handleSign() {
 
-        const confirmed =
-            window.confirm(
-                `Sign document request ${request.request_no}?`
-            );
+        await dialog.confirm({
 
-        if (!confirmed) {
-            return;
-        }
+            title: "Sign Document",
 
-        await onSign();
+            message: `Sign document request ${request.request_no}?`,
 
+            confirmText: "Sign Document",
+
+            confirmColor: "green",
+
+            action: onSign,
+
+            loading: "Signing document...",
+
+            success: "Document signed successfully.",
+
+            error: error =>
+                error.response?.data?.message ??
+                "Unable to sign document.",
+
+            onSuccess: refresh,
+
+        });
+
+    }
+
+    async function handlePreparePickupDocument() {
+        await dialog.confirm({
+            title: "Prepare Pickup Document",
+            message:
+                "Generate the unsigned PDF for physical signing? The request will remain For Signature.",
+            confirmText: "Prepare Document",
+            confirmColor: "blue",
+            action: onPreparePickupDocument,
+            loading: "Generating pickup document...",
+            success: "Pickup document generated successfully.",
+            error: error =>
+                error.response?.data?.message ??
+                "Unable to prepare the pickup document.",
+            onSuccess: refresh,
+        });
+    }
+
+    async function handleConfirmManualSignature() {
+        await dialog.confirm({
+            title: "Confirm Physical Signature",
+            message:
+                "Have you verified that the Chairperson has physically signed the prepared document? This will mark the request as Ready for Release.",
+            confirmText: "Confirm Signature",
+            confirmColor: "green",
+            action: onConfirmManualSignature,
+            loading: "Confirming physical signature...",
+            success: "Physical signature confirmed successfully.",
+            error: error =>
+                error.response?.data?.message ??
+                "Unable to confirm the physical signature.",
+            onSuccess: refresh,
+        });
     }
     
     async function handleSignedDocumentUpload(event) {
+
         const file = event.target.files?.[0];
 
-        if (!file) return;
-
-        if (file.type !== "application/pdf") {
-            window.alert("Please select a PDF file.");
-            event.target.value = "";
-            return;
-        }
-
-        if (file.size > 20 * 1024 * 1024) {
-            window.alert("The PDF must not exceed 20 MB.");
-            event.target.value = "";
+        if (!file) {
             return;
         }
 
         try {
-            await onUploadSignedDocument(file);
+
+            if (file.type !== "application/pdf") {
+
+                await dialog.error({
+
+                    title: "Invalid File",
+
+                    message: "Please select a PDF file.",
+
+                });
+
+                return;
+
+            }
+
+            if (file.size > 20 * 1024 * 1024) {
+
+                await dialog.error({
+
+                    title: "File Too Large",
+
+                    message: "The PDF must not exceed 20 MB.",
+
+                });
+
+                return;
+
+            }
+
+            await dialog.confirm({
+
+                title: "Upload Signed Document",
+
+                message: `Upload the signed PDF for document request ${request.request_no}? The system will verify the uploaded document.`,
+
+                confirmText: "Upload PDF",
+
+                confirmColor: "blue",
+
+                action: () => onUploadSignedDocument(file),
+
+                loading: "Verifying and uploading signed PDF...",
+
+                success: "Signed PDF uploaded and verified successfully.",
+
+                error: error =>
+                    error.response?.data?.message ??
+                    "Unable to upload or verify the signed PDF.",
+
+                onSuccess: refresh,
+
+            });
+
         } finally {
+
             event.target.value = "";
+
         }
+
     }
 
     async function handleRelease() {
 
-        const confirmed =
-            window.confirm(
-                `Release document request ${request.request_no}?`
-            );
+        await dialog.confirm({
 
-        if (!confirmed) {
-            return;
-        }
+            title: "Release Document",
 
-        await onRelease();
+            message: `Release document request ${request.request_no} to the requester?`,
+
+            confirmText: "Release Document",
+
+            confirmColor: "green",
+
+            action: onRelease,
+
+            loading: "Releasing document...",
+
+            success: "Document released successfully.",
+
+            error: error =>
+                error.response?.data?.message ??
+                "Unable to release document.",
+
+            onSuccess: refresh,
+
+        });
 
     }
 
@@ -489,7 +653,10 @@ export default function DocumentRequestActionPanel({
                     flex-wrap
                     gap-3
                 ">
-
+                    {!(
+                        request.delivery_method === "pickup" &&
+                        hasPreparedPickupDocument
+                    ) && (
                     <button
                         type="button"
                         onClick={onPreview}
@@ -520,8 +687,9 @@ export default function DocumentRequestActionPanel({
                         Preview Document
 
                     </button>
+                    )}
 
-                    {canSign && (
+                    {canSign && request.delivery_method === "download" && (
                         <>
                             <button
                                 type="button"
@@ -545,20 +713,12 @@ export default function DocumentRequestActionPanel({
                                 type="file"
                                 accept=".pdf,application/pdf"
                                 className="hidden"
-                                onChange={(event) => {
-                                    console.log("FILE INPUT CHANGE EVENT FIRED");
-                                    console.log("Selected files:", event.target.files);
-
-                                    handleSignedDocumentUpload(event);
-                                }}
+                                onChange={handleSignedDocumentUpload}
                             />
 
                             <button
                                 type="button"
-                                onClick={() => {
-                                    console.log("UPLOAD BUTTON CLICKED");
-                                    signedDocumentInput.current?.click();
-                                }}
+                                onClick={() => signedDocumentInput.current?.click()}
                                 disabled={loading || uploadLoading}
                                 className="
                                     inline-flex items-center gap-2
@@ -574,7 +734,62 @@ export default function DocumentRequestActionPanel({
                         </>
                     )}
 
-                    {canSign && (
+                    {request.delivery_method === "pickup" &&
+                    canManagePickupSignature && (
+                        <>
+                            {!hasPreparedPickupDocument ? (
+                                <button
+                                    type="button"
+                                    onClick={handlePreparePickupDocument}
+                                    disabled={loading || uploadLoading}
+                                    className="
+                                        inline-flex
+                                        items-center
+                                        gap-2
+                                        rounded-lg
+                                        bg-blue-600
+                                        px-5
+                                        py-2.5
+                                        text-sm
+                                        font-semibold
+                                        text-white
+                                        hover:bg-blue-700
+                                        disabled:cursor-not-allowed
+                                        disabled:opacity-50
+                                    "
+                                >
+                                    <PencilSquareIcon className="h-5 w-5" />
+                                    Prepare Pickup Document
+                                </button>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={handleConfirmManualSignature}
+                                    disabled={loading || uploadLoading}
+                                    className="
+                                        inline-flex
+                                        items-center
+                                        gap-2
+                                        rounded-lg
+                                        bg-green-600
+                                        px-5
+                                        py-2.5
+                                        text-sm
+                                        font-semibold
+                                        text-white
+                                        hover:bg-green-700
+                                        disabled:cursor-not-allowed
+                                        disabled:opacity-50
+                                    "
+                                >
+                                    <CheckIcon className="h-5 w-5" />
+                                    Confirm Physical Signature
+                                </button>
+                            )}
+                        </>
+                    )}
+
+                    {/* {canSign && (
 
                         <button
                             type="button"
@@ -607,7 +822,7 @@ export default function DocumentRequestActionPanel({
 
                         </button>
 
-                    )}
+                    )} */}
 
                 </div>
 

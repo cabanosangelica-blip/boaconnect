@@ -21,3 +21,9 @@ export function updateHousehold(id, data) {
 export function deleteHousehold(id) {
     return api.delete(`/households/${id}`);
 }
+
+export function printHouseholdProfile(id) {
+    return api.get(`/households/${id}/print`, {
+        responseType: "blob",
+    });
+}

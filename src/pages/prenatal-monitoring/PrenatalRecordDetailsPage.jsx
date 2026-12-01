@@ -10,6 +10,7 @@ import PageHeader from "../../components/layout/PageHeader";
 import { DataTable } from "../../components/datatable";
 import { DefaultButton } from "../../components/button";
 import { useDialog } from "../../components/dialog";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
 
 import useDataTable from "../../hooks/useDataTable";
 
@@ -256,7 +257,7 @@ export default function PrenatalRecordDetailsPage() {
 
             {loading && !record && (
                 <div className="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-500">
-                    Loading prenatal record...
+                    <LoadingSpinner text="Loading prenatal record..."/>
                 </div>
             )}
 

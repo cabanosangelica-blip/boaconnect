@@ -7,10 +7,12 @@ import PageCard from "../../components/common/PageCard";
 import DetailsModal from "../../components/modal/DetailsModal";
 import ResidentDetailsModal from "../../components/residents/ResidentDetailsModal";
 
+import { PrinterIcon } from "@heroicons/react/24/outline";
 import { DataTable } from "../../components/datatable";
 
 import useHouseholds from "../../hooks/useHouseholds";
 import useResidents from "../../hooks/useResidents";
+import useResident from "../../hooks/useResident";
 import useModal from "../../hooks/useModal";
 
 export default function HouseholdMemberPage() {
@@ -22,6 +24,7 @@ export default function HouseholdMemberPage() {
     const modal = useModal();
 
     const { show } = useHouseholds();
+    const { print } = useResident();
 
     const [household,setHousehold]=useState([]);
     const [selectedResidentId, setSelectedResidentId] = useState(null);
@@ -183,6 +186,14 @@ export default function HouseholdMemberPage() {
                             setSelectedResidentId(row.id);
                             modal.show();
                         },
+                    },
+
+                    print: {
+                        label: "Print",
+                        title: "Print Inhabitant Profile",
+                        icon: PrinterIcon,
+                        color: "blue",
+                        onClick: (row) => print(row.id),
                     },
 
                 }}

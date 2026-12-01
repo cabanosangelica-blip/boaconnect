@@ -1,17 +1,25 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import PageContainer from "../../components/layout/PageContainer";
 import PageHeader from "../../components/layout/PageHeader";
 
-import { UsersIcon } from "@heroicons/react/24/outline";
+import { UsersIcon, PrinterIcon, } from "@heroicons/react/24/outline";
 
 import { DataTable } from "../../components/datatable";
+import DetailsModal from "../../components/modal/DetailsModal";
+import HouseholdDetailsModal from "../../components/households/HouseholdDetailsModal";
+import useModal from "../../hooks/useModal";
 
 import useHouseholds from "../../hooks/useHouseholds";
 
 export default function HouseholdListPage() {
 
     const navigate = useNavigate();
+
+    const modal = useModal();
+
+    const [selectedHouseholdId, setSelectedHouseholdId] = useState(null);
 
     const {
 
@@ -24,6 +32,7 @@ export default function HouseholdListPage() {
         table,
 
         refresh,
+        print,
 
     } = useHouseholds();
 
@@ -51,13 +60,10 @@ export default function HouseholdListPage() {
 
         },
 
-        // {
-
-        //     key:"sitio_purok",
-
-        //     title:"Sitio/Purok",
-
-        // },
+        {
+            key: "household_head",
+            title: "Household Head",
+        },
 
         {
 
@@ -132,21 +138,53 @@ export default function HouseholdListPage() {
 
                     edit: (row)=> navigate(`/households/${row.id}/edit`),
 
-                    delete: (row)=> confirmDelete(row),
-
-                    // view: (row)=> navigate(`/households/${row.id}/members`),
+                    // delete: (row)=> confirmDelete(row),
 
                     view: {
+                        label: "Details",
+                        onClick: (row) => {
+                            setSelectedHouseholdId(row.id);
+                            modal.show();
+                        },
+                    },
+
+                    members: {
                         label: "Members",
+                        title: "View Household Members",
                         icon: UsersIcon,
                         color: "blue",
                         onClick: (row) =>
                             navigate(`/households/${row.id}/members`),
                     },
 
+                    print: {
+                        label: "Print",
+                        title: "Print Household Profile",
+                        icon: PrinterIcon,
+                        color: "blue",
+                        onClick: (row) => print(row.id),
+                    },
+
                 }}
 
             />
+
+            <DetailsModal
+                open={modal.open}
+                onClose={() => {
+                    modal.hide();
+                    setSelectedHouseholdId(null);
+                }}
+                title="Household Information"
+                subtitle="View household details"
+                size="lg"
+            >
+                {selectedHouseholdId && (
+                    <HouseholdDetailsModal
+                        householdId={selectedHouseholdId}
+                    />
+                )}
+            </DetailsModal>
 
         </PageContainer>
 

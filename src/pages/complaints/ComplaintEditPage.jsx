@@ -8,38 +8,26 @@ import {
     useParams,
 } from "react-router-dom";
 
-import PageContainer
-    from "../../components/layout/PageContainer";
+import PageContainer from "../../components/layout/PageContainer";
+import PageHeader from "../../components/layout/PageHeader";
+import PageCard from "../../components/common/PageCard";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
 
-import PageHeader
-    from "../../components/layout/PageHeader";
+import FormProvider from "../../components/forms/FormProvider";
 
-import PageCard
-    from "../../components/common/PageCard";
+import ComplaintForm from "../../components/complaints/ComplaintForm";
 
-import FormProvider
-    from "../../components/forms/FormProvider";
+import ComplaintAttachments from "../../components/complaints/ComplaintAttachments";
 
-import ComplaintForm
-    from "../../components/complaints/ComplaintForm";
+import useComplaint from "../../hooks/useComplaint";
 
-import ComplaintAttachments
-    from "../../components/complaints/ComplaintAttachments";
+import useComplaintResidents from "../../hooks/useComplaintResidents";
 
-import useComplaint
-    from "../../hooks/useComplaint";
+import useOptions from "../../hooks/useOptions";
 
-import useComplaintResidents
-    from "../../hooks/useComplaintResidents";
+import useForm from "../../hooks/useForm";
 
-import useOptions
-    from "../../hooks/useOptions";
-
-import useForm
-    from "../../hooks/useForm";
-
-import complaintService
-    from "../../services/complaintService";
+import complaintService from "../../services/complaintService";
 
 import {
     notify,
@@ -366,7 +354,7 @@ export default function ComplaintEditPage() {
                             text-slate-500
                         "
                     >
-                        Loading complaint...
+                        <LoadingSpinner text="Loading complaint..." />
                     </div>
 
                 </PageCard>

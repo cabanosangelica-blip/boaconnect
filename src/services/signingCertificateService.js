@@ -19,6 +19,10 @@ const signingCertificateService = {
         return api.post(endpoint, formData);
     },
 
+    destroy(id) {
+        return api.delete(`/signing-certificates/${id}`);
+    },
+
     // Administrator certificate management
 
     adminIndex(params = {}) {

@@ -382,6 +382,11 @@ export default function DocumentRequestListPage() {
 
                 onRefresh={refresh}
 
+                onCreate={()=>
+                    navigate("/document-requests/walk-in")
+                }
+                onCreateText="Walk-in"
+
                 actions={actions}
 
                 toolbarExtra={

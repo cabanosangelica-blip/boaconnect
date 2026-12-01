@@ -1,20 +1,19 @@
 import {
-    UsersIcon,
+    StopCircleIcon,
     ShieldCheckIcon,
     ListBulletIcon,
-    AdjustmentsHorizontalIcon
+    AdjustmentsHorizontalIcon,
+    Cog6ToothIcon,
 } from "@heroicons/react/24/outline";
 
-import UserListPage from "../../pages/users/UserListPage";
-import UserCreatePage from "../../pages/users/UserCreatePage";
-import UserEditPage from "../../pages/users/UserEditPage";
-import RoleListPage from "../../pages/roles/RoleListPage";
 import BarangayListPage from "../../pages/barangays/BarangayListPage";
 import SitioPurokListPage from "../../pages/sitio-puroks/SitioPurokListPage";
 import EthnicityListPage from "../../pages/ethnicities/EthnicityListPage";
 import DocumentTypeListPage from "../../pages/document-types/DocumentTypeListPage";
 import DocumentTemplateListPage from "../../pages/document-templates/DocumentTemplateListPage";
 import SigningCertificateListPage from "../../pages/signing-certificates/SigningCertificateListPage";
+import DocumentLogoPage from "../../pages/document-logos/DocumentLogoPage";
+import ChildNutritionSettingsPage from "../../pages/child-nutrition/ChildNutritionSettingsPage";
 
 import { PERMISSIONS } from "../permissions";
 import { permission } from "../permission";
@@ -148,7 +147,7 @@ export default {
             path: "/ethnicities",
             component: EthnicityListPage,
             layout: "app",
-            permission: PERMISSIONS.USER_VIEW,
+            permission: permission("users", "view"),
             navigation: {
                 title: "Ethnicities",
                 icon: ListBulletIcon,
@@ -181,7 +180,7 @@ export default {
             path: "/document-types",
             component: DocumentTypeListPage,
             layout: "app",
-            permission: PERMISSIONS.USER_VIEW,
+            permission: permission("users", "view"),
             navigation: {
                 title: "Document Types",
                 icon: ListBulletIcon,
@@ -214,7 +213,7 @@ export default {
             path: "/document-templates",
             component: DocumentTemplateListPage,
             layout: "app",
-            permission: PERMISSIONS.USER_VIEW,
+            permission: permission("users", "view"),
             navigation: {
                 title: "Document Templates",
                 icon: ListBulletIcon,
@@ -332,6 +331,55 @@ export default {
                         to: "/signing-certificates",
                     },
                 ],
+            },
+        },
+
+        {
+            id: "document-logos",
+            type: "page",
+            path: "/document-logos",
+            component: DocumentLogoPage,
+            layout: "app",
+            permission: permission("document_logo", "view"),
+            navigation: {
+                title: "Document Logos",
+                icon: StopCircleIcon,
+                show: true,
+            },
+            meta: {
+                title: "Document Logos",
+                subtitle: "Manage list of document logos.",
+                breadcrumb: [
+                    {
+                        label: "Management",
+                        to: null,
+                    },
+                    {
+                        label: "Document Logos",
+                        to: "/document-logos",
+                    },
+                ],
+            },
+        },
+
+        {
+            id: "child-nutrition-settings",
+            type: "page",
+            path: "/child-nutrition-settings",
+            component: ChildNutritionSettingsPage,
+            layout: "app",
+            permission: permission("child_nutrition_monitoring", "settings"),
+            navigation: {
+                title: "Nutrition Settings",
+                icon: Cog6ToothIcon,
+                show: true,
+                roles: [
+                    "Super Administrator",
+                    "Administrator",
+                ],
+            },
+            meta: {
+                title: "Child Nutrition Settings",
             },
         },
 

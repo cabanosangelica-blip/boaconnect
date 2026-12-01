@@ -8,12 +8,17 @@ import {
     UserCircleIcon,
     LockClosedIcon,
     PencilSquareIcon,
+    TrashIcon,
 } from "@heroicons/react/24/outline";
 
 import useForm from "../../hooks/useForm";
 
 import Can from "../../components/auth/Can";
 import FormProvider from "../../components/forms/FormProvider";
+
+import PageContainer from "../../components/layout/PageContainer";
+import PageHeader from "../../components/layout/PageHeader";
+import PageCard from "../../components/common/PageCard";
 
 import ProfileForm from "../../components/profile/ProfileForm";
 import PasswordForm from "../../components/profile/PasswordForm";
@@ -23,8 +28,11 @@ import profileService from "../../services/profileService";
 import signingCertificateService from "../../services/signingCertificateService";
 
 import { notify } from "../../notifications/notifier";
+import { useDialog } from "../../components/dialog";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
 
 export default function ProfilePage() {
+    const dialog = useDialog();
 
     const [profile, setProfile] =
         useState(null);
@@ -40,6 +48,7 @@ export default function ProfilePage() {
     const [certificateLoading, setCertificateLoading] = useState(false);
 
     const [certificateUploading, setCertificateUploading] = useState(false);
+    const [certificateDeleting, setCertificateDeleting] = useState(null);
 
     const profileForm = useForm({
 
@@ -355,18 +364,73 @@ export default function ProfilePage() {
 
     }
 
+    async function deleteCertificate(certificate) {
+
+        setCertificateDeleting(certificate.id);
+
+        try {
+
+            await dialog.confirm({
+
+                title: "Delete PNPKI Certificate",
+
+                message: `Are you sure you want to delete this certificate?\n\n${certificate.subject_dn}\n\nThis certificate will no longer be available for future document signing. This action cannot be undone.`,
+
+                confirmText: "Delete Certificate",
+
+                confirmColor: "red",
+
+                action: () =>
+                    signingCertificateService.destroy(
+                        certificate.id
+                    ),
+
+                loading: "Deleting certificate...",
+
+                success: "PNPKI certificate deleted successfully.",
+
+                error: "Unable to delete PNPKI certificate.",
+
+                onSuccess: async () => {
+
+                    await loadCertificates();
+
+                },
+
+            });
+
+        }
+        finally {
+
+            setCertificateDeleting(null);
+
+        }
+
+    }
+
     if (loading) {
 
         return (
+            <PageContainer>
 
-            <div className="flex min-h-64 items-center justify-center">
+                <PageHeader />
 
-                <div className="text-sm text-gray-500">
-                    Loading profile...
-                </div>
+                <PageCard>
 
-            </div>
+                    <div
+                        className="
+                            py-12
+                            text-center
+                            text-sm
+                            text-slate-500
+                        "
+                    >
+                        <LoadingSpinner text="Loading profile..."/>
+                    </div>
 
+                </PageCard>
+                    
+            </PageContainer>
         );
 
     }
@@ -450,48 +514,6 @@ export default function ProfilePage() {
                     </FormProvider>
 
                 </section>
-
-                <Can permission="document_requests.sign">
-
-                    <section className="rounded-xl bg-white p-6 shadow">
-
-                        <div className="mb-6 flex items-center gap-3">
-
-                            <PencilSquareIcon className="h-6 w-6 text-gray-500" />
-
-                            <div>
-
-                                <h2 className="text-lg font-semibold text-gray-900">
-                                    Digital Signature
-                                </h2>
-
-                                <p className="text-sm text-gray-500">
-                                    Upload the signature used when signing official documents.
-                                </p>
-
-                            </div>
-
-                        </div>
-
-                        <FormProvider form={signatureForm}>
-
-                            <SignatureForm
-                                loading={
-                                    signatureForm.processing
-                                }
-                                preview={
-                                    signaturePreview
-                                }
-                                onSubmit={
-                                    updateSignature
-                                }
-                            />
-
-                        </FormProvider>
-
-                    </section>
-
-                </Can>
 
                 <Can permission="document_requests.sign">
 
@@ -585,25 +607,44 @@ export default function ProfilePage() {
                                             className="rounded-lg border border-gray-200 p-4"
                                         >
 
-                                            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                                            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
 
-                                                <span className="text-sm font-semibold text-gray-900">
+                                                <span className="text-sm font-semibold text-gray-900 break-all">
                                                     {certificate.subject_dn}
                                                 </span>
 
-                                                <span
-                                                    className={`rounded-full px-3 py-1 text-xs font-medium ${
-                                                        certificate.status === "active"
-                                                            ? "bg-green-100 text-green-700"
-                                                            : certificate.status === "pending"
-                                                                ? "bg-yellow-100 text-yellow-700"
-                                                                : certificate.status === "rejected"
-                                                                    ? "bg-red-100 text-red-700"
-                                                                    : "bg-gray-100 text-gray-700"
-                                                    }`}
-                                                >
-                                                    {certificate.status?.toUpperCase()}
-                                                </span>
+                                                <div className="flex items-center gap-2">
+
+                                                    <span
+                                                        className={`rounded-full px-3 py-1 text-xs font-medium ${
+                                                            certificate.status === "active"
+                                                                ? "bg-green-100 text-green-700"
+                                                                : certificate.status === "pending"
+                                                                    ? "bg-yellow-100 text-yellow-700"
+                                                                    : certificate.status === "rejected"
+                                                                        ? "bg-red-100 text-red-700"
+                                                                        : "bg-gray-100 text-gray-700"
+                                                        }`}
+                                                    >
+                                                        {certificate.status?.toUpperCase()}
+                                                    </span>
+
+                                                    <button
+                                                        type="button"
+                                                        disabled={certificateDeleting !== null}
+                                                        onClick={() => deleteCertificate(certificate)}
+                                                        className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                                    >
+
+                                                        <TrashIcon className="h-4 w-4" />
+
+                                                        {certificateDeleting === certificate.id
+                                                            ? "Deleting..."
+                                                            : "Delete"}
+
+                                                    </button>
+
+                                                </div>
 
                                             </div>
 
@@ -666,6 +707,48 @@ export default function ProfilePage() {
                             )}
 
                         </div>
+
+                    </section>
+
+                </Can>
+
+                <Can permission="document_requests.sign">
+
+                    <section className="rounded-xl bg-white p-6 shadow">
+
+                        <div className="mb-6 flex items-center gap-3">
+
+                            <PencilSquareIcon className="h-6 w-6 text-gray-500" />
+
+                            <div>
+
+                                <h2 className="text-lg font-semibold text-gray-900">
+                                    Digital Signature
+                                </h2>
+
+                                <p className="text-sm text-gray-500">
+                                    Upload the signature used when signing official documents.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <FormProvider form={signatureForm}>
+
+                            <SignatureForm
+                                loading={
+                                    signatureForm.processing
+                                }
+                                preview={
+                                    signaturePreview
+                                }
+                                onSubmit={
+                                    updateSignature
+                                }
+                            />
+
+                        </FormProvider>
 
                     </section>
 

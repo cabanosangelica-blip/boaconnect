@@ -2,9 +2,11 @@ import {
     FolderIcon,
     ChartPieIcon,
     DocumentChartBarIcon,
+    UserGroupIcon,
 } from "@heroicons/react/24/outline";
 
 import DemographicPage from "../../pages/reports/DemographicPage";
+import DemographicResidentListPage from "../../pages/reports/DemographicResidentListPage";
 import ChildNutritionMonitoringReportPage from "../../pages/reports/ChildNutritionMonitoringReportPage";
 
 import { permission } from "../permission";
@@ -17,6 +19,15 @@ export default {
         title: "Reports",
         icon: FolderIcon,
         show: true,
+
+        roles: [
+            "Super Administrator",
+            "Administrator",
+            "Chairperson",
+            "Secretary",
+            "Staff",
+            "BHW_BNS",
+        ],
     },
 
     children: [
@@ -31,6 +42,14 @@ export default {
                 title: "Demographics",
                 icon: ChartPieIcon,
                 show: true,
+
+                roles: [
+                    "Super Administrator",
+                    "Administrator",
+                    "Chairperson",
+                    "Secretary",
+                    "Staff",
+                ],
             },
             meta: {
                 title: "Demographics",
@@ -49,6 +68,36 @@ export default {
         },
 
         {
+            id: "demographic-residents",
+            type: "page",
+            path: "/demographics/demographic-residents",
+            component: DemographicResidentListPage,
+            layout: "app",
+            navigation: {
+                title: "Resident Records",
+                icon: UserGroupIcon,
+                show: false,
+            },
+            meta: {
+                title: "Resident Records",
+                breadcrumb: [
+                    {
+                        label: "Report",
+                        to: null,
+                    },
+                    {
+                        label: "Demographics",
+                        to: "/demographics",
+                    },
+                    {
+                        label: "Resident Records",
+                        to: "/demographic-residents",
+                    },
+                ],
+            },
+        },
+
+        {
             id: "child-nutrition-monitoring-report",
             type: "page",
             path: "/child-nutrition-monitoring-report",
@@ -61,9 +110,9 @@ export default {
                 show: true,
 
                 roles: [
-                    "Chairperson",
-                    "Secretary",
-                    "Staff",
+                    // "Chairperson",
+                    // "Secretary",
+                    // "Staff",
                     "BHW_BNS",
                 ],
             },

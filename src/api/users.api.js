@@ -22,6 +22,10 @@ export function deleteUser(id) {
     return api.delete(`/users/${id}`);
 }
 
+export function restoreUser(id) {
+    return api.patch(`/users/${id}/restore`);
+}
+
 export function toggleUserStatus(id) {
     return api.patch(`/users/${id}/status`);
 }
