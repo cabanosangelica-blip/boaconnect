@@ -1,5 +1,9 @@
-
-import { useState, useRef, useEffect } from "react";
+import {
+    useState,
+    useRef,
+    useEffect,
+    useCallback,
+} from "react";
 
 import {
     BellIcon,
@@ -14,7 +18,7 @@ export default function NotificationBell() {
 
     const ref = useRef(null);
 
-    const fetchUnreadCount = async () => {
+    const fetchUnreadCount = useCallback(async () => {
         try {
             const response = await notificationService.unreadCount();
 
@@ -27,12 +31,50 @@ export default function NotificationBell() {
                 error
             );
         }
-    };
-
-    useEffect(() => {
-        fetchUnreadCount();
     }, []);
 
+    // Initial fetch and automatic unread-count updates.
+    useEffect(() => {
+        fetchUnreadCount();
+
+        const interval = window.setInterval(() => {
+            fetchUnreadCount();
+        }, 30000);
+
+        // Refresh when the user returns to the browser.
+        function handleFocus() {
+            fetchUnreadCount();
+        }
+
+        function handleVisibilityChange() {
+            if (document.visibilityState === "visible") {
+                fetchUnreadCount();
+            }
+        }
+
+        window.addEventListener("focus", handleFocus);
+
+        document.addEventListener(
+            "visibilitychange",
+            handleVisibilityChange
+        );
+
+        return () => {
+            window.clearInterval(interval);
+
+            window.removeEventListener(
+                "focus",
+                handleFocus
+            );
+
+            document.removeEventListener(
+                "visibilitychange",
+                handleVisibilityChange
+            );
+        };
+    }, [fetchUnreadCount]);
+
+    // Close dropdown when clicking outside.
     useEffect(() => {
         function handleClick(e) {
             if (!ref.current?.contains(e.target)) {
@@ -52,7 +94,13 @@ export default function NotificationBell() {
 
             <button
                 type="button"
-                onClick={() => setOpen(!open)}
+                onClick={() => {
+                    setOpen(!open);
+
+                    if (!open) {
+                        fetchUnreadCount();
+                    }
+                }}
                 className="
                     relative
                     rounded-full

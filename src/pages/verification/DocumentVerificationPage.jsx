@@ -8,12 +8,14 @@ import {
 } from "@heroicons/react/24/outline";
 
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 
-import documentVerificationService
-    from "../../services/documentVerificationService";
+import documentVerificationService from "../../services/documentVerificationService";
+
+import { SuccessButton } from "../../components/button";
 
 export default function DocumentVerificationPage() {
+    const navigate = useNavigate();
 
     const { uuid } = useParams();
 
@@ -214,6 +216,36 @@ export default function DocumentVerificationPage() {
                         />
 
                         <InfoRow
+                            label="Issued To"
+                            value={result.document.recipient}
+                        />
+
+                        {result?.document.purpose && (
+                            <InfoRow
+                                label="Purpose"
+                                value={result.document.purpose}
+                            />
+                        )}
+
+                        {result.document.fields?.length > 0 && (
+                            <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                                <h2 className="mb-4 text-lg font-semibold text-gray-900">
+                                    Additional Information
+                                </h2>
+
+                                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                    {result.document.fields.map((field, index) => (
+                                        <InfoRow
+                                            key={`${field.field_key ?? "field"}-${index}`}
+                                            label={field.name ?? field.field_key ?? "Field"}
+                                            value={field.display_value}
+                                        />
+                                    ))}
+                                </div>
+                            </section>
+                        )}
+
+                        <InfoRow
                             label="Document Number"
                             value={
                                 result.document
@@ -241,6 +273,64 @@ export default function DocumentVerificationPage() {
 
                     </div>
 
+                </div>
+            )}
+
+            {valid && result?.document && (
+                <div className="
+                    mt-4
+                    rounded-xl
+                    border
+                    border-amber-200
+                    bg-amber-50
+                    p-5
+                ">
+                    <div className="flex items-start gap-3">
+
+                        <ExclamationTriangleIcon
+                            className="
+                                mt-0.5
+                                h-6
+                                w-6
+                                shrink-0
+                                text-amber-600
+                            "
+                        />
+
+                        <div>
+                            <h2 className="
+                                text-sm
+                                font-semibold
+                                text-amber-800
+                            ">
+                                Important: Verify the Presented Document
+                            </h2>
+
+                            <p className="
+                                mt-2
+                                text-sm
+                                leading-6
+                                text-amber-800
+                            ">
+                                Please compare the recipient's full name,
+                                document type, and document number displayed
+                                above with the document presented to you.
+                            </p>
+
+                            <p className="
+                                mt-2
+                                text-xs
+                                leading-5
+                                text-amber-700
+                            ">
+                                Scanning this QR code confirms the official
+                                issuance record. It does not automatically
+                                verify that the physical or digital copy
+                                presented has not been altered.
+                            </p>
+                        </div>
+
+                    </div>
                 </div>
             )}
 
@@ -305,7 +395,24 @@ export default function DocumentVerificationPage() {
                 </div>
             )}
 
-            {valid && result?.blockchain && (
+            <div className="
+                mt-6
+                text-center
+            ">
+                {/* <SuccessButton
+                    type="button"
+                    onClick={() =>
+                        navigate(
+                            "/verify/document-photo"
+                        )
+                    }
+                    size="sm"
+                >
+                    Have a Photograph? Verify Using a Photo
+                </SuccessButton> */}
+            </div>
+
+            {result?.blockchain && (
                 <BlockchainVerification
                     blockchain={result.blockchain}
                 />
@@ -450,12 +557,22 @@ function formatDate(value) {
 function getVerificationState(result) {
 
     if (result?.valid === true) {
+        if (result?.blockchain?.status === "verified") {
+            return {
+                title: "Document Verified",
+                message:
+                    "This document was officially issued by the barangay, and its integrity has been verified through blockchain.",
+                icon: CheckCircleIcon,
+                iconClass: "text-green-600",
+            };
+        }
+
         return {
-            title: "Document Verified",
+            title: "Official Issuance Record Found",
             message:
-                "This document is valid and was officially issued by the barangay.",
-            icon: CheckCircleIcon,
-            iconClass: "text-green-600",
+                "This document matches an official barangay issuance record. However, blockchain verification is not currently confirmed.",
+            icon: ExclamationTriangleIcon,
+            iconClass: "text-amber-500",
         };
     }
 
@@ -495,6 +612,15 @@ function getVerificationState(result) {
                     "No document matching this verification code could be found.",
                 icon: DocumentMagnifyingGlassIcon,
                 iconClass: "text-slate-500",
+            };
+        
+        case "INTEGRITY_MISMATCH":
+            return {
+                title: "Document Integrity Failed",
+                message:
+                    "The stored document does not match its recorded integrity proof. Do not accept this document.",
+                icon: ExclamationTriangleIcon,
+                iconClass: "text-red-600",
             };
 
         case "ERROR":

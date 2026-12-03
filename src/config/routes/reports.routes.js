@@ -8,6 +8,8 @@ import {
 import DemographicPage from "../../pages/reports/DemographicPage";
 import DemographicResidentListPage from "../../pages/reports/DemographicResidentListPage";
 import ChildNutritionMonitoringReportPage from "../../pages/reports/ChildNutritionMonitoringReportPage";
+import ReportSubmissionsPage from "../../pages/reports/ReportSubmissionsPage";
+import ReportSubmissionDetailsPage from "../../pages/reports/ReportSubmissionDetailsPage";
 
 import { permission } from "../permission";
 
@@ -95,6 +97,78 @@ export default {
                     },
                 ],
             },
+        },
+
+        {
+            id: "report-submissions",
+            type: "page",
+            path: "/report-submissions",
+            component: ReportSubmissionsPage,
+            layout: "app",
+            navigation: {
+                title: "Report Submissions",
+                icon: DocumentChartBarIcon,
+                show: true,
+
+                roles: [
+                    "Super Administrator",
+                    "Administrator",
+                    "Secretary",
+                    "Treasurer",
+                ],
+            },
+            meta: {
+                title: "Report Submissions",
+                breadcrumb: [
+                    {
+                        label: "Reports",
+                        to: null,
+                    },
+                    {
+                        label: "Report Submissions",
+                        to: "/report-submissions",
+                    },
+                ],
+            },
+
+        },
+
+        {
+            id: "report-submission-details",
+            type: "page",
+            path: "/report-submissions/:id",
+            component: ReportSubmissionDetailsPage,
+            layout: "app",
+            navigation: {
+                title: "Report Submission Details",
+                icon: DocumentChartBarIcon,
+                show: false,
+
+                roles: [
+                    "Super Administrator",
+                    "Administrator",
+                    "Secretary",
+                    "Treasurer",
+                ],
+            },
+            meta: {
+                title: "Report Submission Details",
+                breadcrumb: [
+                    {
+                        label: "Reports",
+                        to: null,
+                    },
+                    {
+                        label: "Report Submission",
+                        to: "/report-submissions",
+                    },
+                    {
+                        label: "Details",
+                        to: null,
+                    },
+                ],
+            },
+
         },
 
         {

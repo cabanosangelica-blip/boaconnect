@@ -9,80 +9,67 @@ const sizes = {
     full: "max-w-[95vw]",
 };
 
+let activeModalCount = 0;
+let previousBodyOverflow = "";
+
 export default function Modal({
-
     open,
-
     onClose,
-
     children,
-
     size = "md",
-
     loading = false,
-
     closeOnEscape = true,
-
     closeOnBackdrop = true,
-
 }) {
-
+    // Handle body scroll locking only when the modal opens or closes.
     useEffect(() => {
-
         if (!open) return;
 
-        function handleKeyDown(e) {
-
-            if (
-
-                e.key === "Escape" &&
-
-                closeOnEscape &&
-
-                !loading
-
-            ) {
-
-                onClose?.();
-
-            }
-
+        // Save the original overflow only when the first modal opens.
+        if (activeModalCount === 0) {
+            previousBodyOverflow = document.body.style.overflow;
         }
 
-        document.addEventListener("keydown", handleKeyDown);
-
-        const overflow = document.body.style.overflow;
+        activeModalCount++;
 
         document.body.style.overflow = "hidden";
 
         return () => {
+            activeModalCount = Math.max(0, activeModalCount - 1);
 
-            document.removeEventListener("keydown", handleKeyDown);
-
-            document.body.style.overflow = overflow;
-
+            // Restore scrolling only after the last modal closes.
+            if (activeModalCount === 0) {
+                document.body.style.overflow = previousBodyOverflow;
+            }
         };
+    }, [open]);
 
-    }, [
+    // Handle Escape key independently of scroll locking.
+    useEffect(() => {
+        if (!open) return;
 
-        open,
+        function handleKeyDown(e) {
+            if (
+                e.key === "Escape" &&
+                closeOnEscape &&
+                !loading
+            ) {
+                onClose?.();
+            }
+        }
 
-        loading,
+        document.addEventListener("keydown", handleKeyDown);
 
-        closeOnEscape,
-
-        onClose,
-
-    ]);
+        return () => {
+            document.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [open, loading, closeOnEscape, onClose]);
 
     if (!open) {
-
         return null;
-
     }
 
     return createPortal(
-
         <div
             className="
                 fixed
@@ -94,36 +81,21 @@ export default function Modal({
                 p-6
             "
         >
-
             <div
-
                 onClick={() => {
-
-                    if (
-
-                        closeOnBackdrop &&
-
-                        !loading
-
-                    ) {
-
+                    if (closeOnBackdrop && !loading) {
                         onClose?.();
-
                     }
-
                 }}
-
                 className="
                     absolute
                     inset-0
                     bg-black/50
                     backdrop-blur-sm
                 "
-
             />
 
             <div
-
                 className={`
                     relative
                     w-full
@@ -133,19 +105,11 @@ export default function Modal({
                     bg-white
                     shadow-2xl
                 `}
-
                 onClick={(e) => e.stopPropagation()}
-
             >
-
                 {children}
-
             </div>
-
         </div>,
-
         document.body
-
     );
-
 }

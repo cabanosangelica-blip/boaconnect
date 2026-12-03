@@ -88,6 +88,16 @@ export default function useOptions({ only } = {}) {
         enabled: shouldLoad("officialPositions"),
     });
 
+    const reportTypes = useQuery({
+        queryKey: ["reportTypes"],
+        queryFn: async () => {
+            const { data } = await OptionAPI.getReportTypes();
+            return data;
+        },
+        staleTime: STALE_TIME,
+        enabled: shouldLoad("reportTypes"),
+    });
+
     const householdNumbers = useQuery({
         queryKey: ["householdNumbers"],
         queryFn: async () => {
@@ -107,6 +117,7 @@ export default function useOptions({ only } = {}) {
         sectors,
         complaintTypes,
         officialPositions,
+        reportTypes,
         householdNumbers,
     };
 
@@ -126,6 +137,7 @@ export default function useOptions({ only } = {}) {
         sectors: sectors.data ?? [],
         complaintTypes: complaintTypes.data ?? [],
         officialPositions: officialPositions.data ?? [],
+        reportTypes: reportTypes.data ?? [],
         householdNumbers: householdNumbers.data ?? [],
 
         loading: Object.values(loadingByKey).some(Boolean),

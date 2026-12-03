@@ -2,6 +2,7 @@ import {
     StopCircleIcon,
     ShieldCheckIcon,
     ListBulletIcon,
+    ClipboardDocumentListIcon,
     AdjustmentsHorizontalIcon,
     Cog6ToothIcon,
 } from "@heroicons/react/24/outline";
@@ -14,6 +15,7 @@ import DocumentTemplateListPage from "../../pages/document-templates/DocumentTem
 import SigningCertificateListPage from "../../pages/signing-certificates/SigningCertificateListPage";
 import DocumentLogoPage from "../../pages/document-logos/DocumentLogoPage";
 import ChildNutritionSettingsPage from "../../pages/child-nutrition/ChildNutritionSettingsPage";
+import ReportTypeListPage from "../../pages/report-types/ReportTypeListPage";
 
 import { PERMISSIONS } from "../permissions";
 import { permission } from "../permission";
@@ -380,6 +382,27 @@ export default {
             },
             meta: {
                 title: "Child Nutrition Settings",
+            },
+        },
+
+        {
+            id: "report-types",
+            type: "page",
+            path: "/report-types",
+            component: ReportTypeListPage,
+            layout: "app",
+            // permission: permission("child_nutrition_monitoring", "settings"),
+            navigation: {
+                title: "Report Types",
+                icon: ClipboardDocumentListIcon,
+                show: true,
+                roles: [
+                    "Super Administrator",
+                    "Administrator",
+                ],
+            },
+            meta: {
+                title: "Report Types",
             },
         },
 

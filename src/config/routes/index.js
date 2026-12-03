@@ -18,6 +18,7 @@ import reports from "./reports.routes";
 import profile from "./profile.routes";
 import settings from "./settings.routes";
 import documentverification from "./documentverification.routes";
+import documentphotoverification from "./documentphotoverification.routes";
 
 const routes = [
 
@@ -41,6 +42,7 @@ const routes = [
     profile,
     settings,
     documentverification,
+    documentphotoverification,
 
 ];
 

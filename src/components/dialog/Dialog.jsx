@@ -11,6 +11,7 @@ import {
     DefaultButton,
 
     DangerButton,
+    SuccessButton,
 
 } from "../button";
 
@@ -43,6 +44,28 @@ export default function Dialog({
     }
 
     function confirmButton() {
+
+        if (confirmColor === "green") {
+
+            return (
+
+                <SuccessButton
+
+                    loading={processing}
+
+                    disabled={processing}
+
+                    onClick={() => onClose(true)}
+
+                >
+
+                    {confirmText}
+
+                </SuccessButton>
+
+            );
+
+        }
 
         if (confirmColor === "red") {
 

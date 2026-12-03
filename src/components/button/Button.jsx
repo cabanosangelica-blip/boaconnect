@@ -35,6 +35,7 @@ const Button = forwardRef(({
     disabled = false,
 
     fullWidth = false,
+    hideText = false,
 
     icon: Icon,
 
@@ -107,17 +108,11 @@ const Button = forwardRef(({
             }
 
             {
-
-                children && (
-
+                children && !hideText && (
                     <span>
-
                         {children}
-
                     </span>
-
                 )
-
             }
 
             {

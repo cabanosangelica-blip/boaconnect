@@ -31,3 +31,7 @@ export function getComplaintTypes() {
 export function getOfficialPositions() {
     return api.get("/options/official-positions");
 }
+
+export function getReportTypes() {
+    return api.get("/options/report-types");
+}

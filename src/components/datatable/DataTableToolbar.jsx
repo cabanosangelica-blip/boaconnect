@@ -84,9 +84,11 @@ export default function DataTableToolbar() {
                     onRefresh && (
 
                         <DefaultButton
+                            hideText
                             onClick={onRefresh}
                             icon={ArrowPathIcon}
                             size="sm"
+                            title="Refresh"
                         >
                             Refresh
                         </DefaultButton>
